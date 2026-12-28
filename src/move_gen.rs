@@ -61,8 +61,6 @@ pub fn pawn_pushes<S: Side>(
     let promotions = single_targets & last_rank;
 
     record_pawn_moves(mv_list, single_targets & !last_rank, single_offset, QUIET);
-    // Adding this check allows the branch predictor to cold-path this case, even though it
-    // is not necessary from a logical perspective.
     if promotions != 0 {
         for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
             record_pawn_moves(mv_list, promotions, single_offset, flag);
