@@ -19,4 +19,8 @@ impl MoveList {
         self.moves[self.len as usize] = mv;
         self.len += 1;
     }
+
+    pub fn as_slice(&self) -> &[Move] {
+        &self.moves[..self.len as usize]
+    }
 }

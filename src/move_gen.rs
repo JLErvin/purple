@@ -8,6 +8,9 @@ use crate::piece::PieceType::{King, Pawn};
 use crate::position::Position;
 use crate::square::Square;
 
+#[cfg(test)]
+mod tests;
+
 pub fn pawn_moves<S: Side>(
     pos: &Position,
     pin_straight: BitBoard,
