@@ -1,6 +1,8 @@
 mod position;
 mod bitboard;
+mod color;
 mod piece;
+mod move_gen;
 
 use crate::position::Position;
 

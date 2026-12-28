@@ -1,5 +1,3 @@
-/// One bit per square, with a1 = bit 0, h1 = bit 7 and h8 = bit 63, so a
-/// square's index is `rank * 8 + file`.
 pub type BitBoard = u64;
 
 pub const RANK_1: BitBoard = 0b11111111;

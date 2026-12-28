@@ -1,12 +1,13 @@
 use std::fmt;
 
 use crate::bitboard::*;
-use crate::piece::{Color, PieceType};
+use crate::color::Color;
+use crate::piece::PieceType;
 
 #[repr(C, align(64))]
 pub struct Position {
-    pieces: [BitBoard; 6],
-    colors: [BitBoard; 2],
+    pub pieces: [BitBoard; 6],
+    pub colors: [BitBoard; 2],
 }
 
 impl Position {
