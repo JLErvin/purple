@@ -1,7 +1,7 @@
 use std::fmt;
 
 use crate::bitboard::*;
-use crate::color::Color;
+use crate::color::Color::{self, Black, White};
 use crate::piece::PieceType;
 
 #[repr(C, align(64))]
@@ -29,6 +29,10 @@ impl Position {
         Position { pieces, colors }
     }
 
+    pub fn empty(&self) -> BitBoard {
+        !(self.colors[White] | self.colors[Black])
+    }
+
     fn char_at(&self, sq: BitBoard) -> char {
         let piece = [
             (self.pieces[PieceType::Pawn], 'p'),
@@ -42,7 +46,11 @@ impl Position {
         .find(|(bb, _)| bb & sq != 0)
         .map(|(_, c)| c);
 
-        match (piece, self.colors[Color::White] & sq != 0, self.colors[Color::Black] & sq != 0) {
+        match (
+            piece,
+            self.colors[Color::White] & sq != 0,
+            self.colors[Color::Black] & sq != 0,
+        ) {
             (None, false, false) => '.',
             (Some(c), true, false) => c.to_ascii_uppercase(),
             (Some(c), false, true) => c,

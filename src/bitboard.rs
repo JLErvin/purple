@@ -2,6 +2,8 @@ pub type BitBoard = u64;
 
 pub const RANK_1: BitBoard = 0b11111111;
 pub const RANK_2: BitBoard = RANK_1 << 8;
+pub const RANK_3: BitBoard = RANK_1 << 16;
+pub const RANK_6: BitBoard = RANK_1 << 40;
 pub const RANK_7: BitBoard = RANK_1 << 48;
 pub const RANK_8: BitBoard = RANK_1 << 56;
 

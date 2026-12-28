@@ -1,6 +1,68 @@
-use crate::color::Side;
+use crate::bitboard::{BitBoard, FILE_A, RANK_1, RANK_3, RANK_6, RANK_8};
+use crate::color::{Color, Side};
+use crate::move_list::MoveList;
+use crate::mv::{
+    DOUBLE_PUSH, Move, PROMOTE_BISHOP, PROMOTE_KNIGHT, PROMOTE_QUEEN, PROMOTE_ROOK, QUIET,
+};
+use crate::piece::PieceType::{King, Pawn};
 use crate::position::Position;
+use crate::square::Square;
 
-pub fn pawn_moves<S: Side>(pos: &Position) {
+pub fn pawn_moves<S: Side>(pos: &Position) {}
 
+pub fn pawn_pushes<S: Side>(
+    pos: &Position,
+    pinned: BitBoard,
+    check_mask: BitBoard,
+    mv_list: &mut MoveList,
+) {
+    let empty = pos.empty();
+    let our_king = pos.colors[S::US] & pos.pieces[King];
+    let king_file = FILE_A << (our_king.trailing_zeros() % 8);
+    // A pinned pawn can push iff it is on the same file as the king
+    let our_pawns = pos.colors[S::US] & pos.pieces[Pawn] & (!pinned | king_file);
+
+    let single_push = empty
+        & match S::US {
+            Color::White => our_pawns << 8,
+            Color::Black => our_pawns >> 8,
+        };
+
+    let double_push = empty
+        & match S::US {
+            Color::White => (single_push & RANK_3) << 8,
+            Color::Black => (single_push & RANK_6) >> 8,
+        };
+
+    let single_offset = match S::US {
+        Color::White => 8,
+        Color::Black => -8,
+    };
+    let double_offset = single_offset * 2;
+
+    let last_rank = RANK_1 | RANK_8;
+    let single_targets = single_push & check_mask;
+    let promotions = single_targets & last_rank;
+
+    record_pawn_moves(mv_list, single_targets & !last_rank, single_offset, QUIET);
+    if promotions != 0 {
+        for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
+            record_pawn_moves(mv_list, promotions, single_offset, flag);
+        }
+    }
+    record_pawn_moves(
+        mv_list,
+        double_push & check_mask,
+        double_offset,
+        DOUBLE_PUSH,
+    );
+}
+
+fn record_pawn_moves(list: &mut MoveList, mut targets: BitBoard, offset: i8, flags: u16) {
+    while targets != 0 {
+        let to = Square::new(targets.trailing_zeros() as u8);
+        let from = Square::new((to as i8 - offset) as u8);
+        targets &= targets - 1;
+        list.push(Move::new(from, to, flags));
+    }
 }
