@@ -62,9 +62,7 @@ pub fn pawn_pushes<S: Side>(
 
     record_pawn_moves(mv_list, single_targets & !last_rank, single_offset, QUIET);
     if promotions != 0 {
-        for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
-            record_pawn_moves(mv_list, promotions, single_offset, flag);
-        }
+        record_promotions(mv_list, promotions, single_offset, QUIET);
     }
     record_pawn_moves(
         mv_list,
@@ -115,9 +113,7 @@ pub fn pawn_captures<S: Side>(
         record_pawn_moves(mv_list, captures & !last_rank, offset, CAPTURE);
         let promotions = captures & last_rank;
         if promotions != 0 {
-            for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
-                record_pawn_moves(mv_list, promotions, offset, flag | CAPTURE);
-            }
+            record_promotions(mv_list, promotions, offset, CAPTURE);
         }
     }
 }
@@ -128,5 +124,18 @@ fn record_pawn_moves(list: &mut MoveList, mut targets: BitBoard, offset: i8, fla
         let from = Square::new((to as i8 - offset) as u8);
         targets &= targets - 1;
         list.push(Move::new(from, to, flags));
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn record_promotions(list: &mut MoveList, mut targets: BitBoard, offset: i8, flags: u16) {
+    while targets != 0 {
+        let to = Square::new(targets.trailing_zeros() as u8);
+        let from = Square::new((to as i8 - offset) as u8);
+        targets &= targets - 1;
+        for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
+            list.push(Move::new(from, to, flag | flags));
+        }
     }
 }
