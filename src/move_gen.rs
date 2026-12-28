@@ -8,8 +8,19 @@ use crate::piece::PieceType::{King, Pawn};
 use crate::position::Position;
 use crate::square::Square;
 
-pub fn pawn_moves<S: Side>(pos: &Position) {}
+pub fn pawn_moves<S: Side>(
+    pos: &Position,
+    pinned: BitBoard,
+    check_mask: BitBoard,
+    mv_list: &mut MoveList,
+) {
+    pawn_pushes::<S>(pos, pinned, check_mask, mv_list);
+}
 
+/// Generate and record all _legal_ pawn pushes.
+///
+/// A pawn _push_ is any pawn move which does not result in capturing a piece.
+/// It includes both single and double pawn moves as well as promotions.
 pub fn pawn_pushes<S: Side>(
     pos: &Position,
     pinned: BitBoard,
@@ -45,6 +56,8 @@ pub fn pawn_pushes<S: Side>(
     let promotions = single_targets & last_rank;
 
     record_pawn_moves(mv_list, single_targets & !last_rank, single_offset, QUIET);
+    // Adding this check allows the branch predictor to cold-path this case, even though it
+    // is not necessary from a logical perspective.
     if promotions != 0 {
         for flag in [PROMOTE_QUEEN, PROMOTE_KNIGHT, PROMOTE_BISHOP, PROMOTE_ROOK] {
             record_pawn_moves(mv_list, promotions, single_offset, flag);
