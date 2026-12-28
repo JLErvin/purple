@@ -9,6 +9,7 @@ pub enum Color {
 
 pub trait Side {
     const US: Color;
+    const THEM: Color = <Self::Them as Side>::US;
     type Them: Side;
 }
 
